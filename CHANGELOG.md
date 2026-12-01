@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.2](https://github.com/rudderlabs/rudder-looker-actions/compare/1.6.1...1.6.2) (2026-12-01)
+
+
+### Miscellaneous
+
+* **deps:** bump the actions group across 3 directories with 9 updates ([#78](https://github.com/rudderlabs/rudder-looker-actions/issues/78)) ([a7a7fc5](https://github.com/rudderlabs/rudder-looker-actions/commit/a7a7fc5646c6748e985cc03afc09827430ed7ada))
+* drop package managers from the action hub runtime image ([#89](https://github.com/rudderlabs/rudder-looker-actions/issues/89)) ([648c3f5](https://github.com/rudderlabs/rudder-looker-actions/commit/648c3f57259c35471a42387dd53acd2696b123e1))
+
 ## [1.6.1](https://github.com/rudderlabs/rudder-looker-actions/compare/1.6.0...1.6.1) (2026-11-03)
 
 
