@@ -2,7 +2,7 @@
 # check=error=true
 
 # The Node version must match .nvmrc. scripts/check-node-version.sh checks both files.
-FROM node:24.22.1-alpine3.24@sha256:6a1c190e17215d844926b0677f4bf87273ff7d5e54db06d3b5b5863ab0b09a3d AS base
+FROM node:24.23.0-alpine3.24@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS base
 # Node uses its bundled root store. ca-certificates-bundle 20261020 drops the eMudhra intermediates from the
 # system CA store for other tools. apk refuses the install when no bundle at or above that version is available.
 RUN apk --no-cache upgrade && apk --no-cache add tini 'ca-certificates-bundle>=20261020'
