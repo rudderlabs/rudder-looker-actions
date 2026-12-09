@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
 # check=error=true
 
-# The Node version must match .nvmrc. scripts/check-node-version.sh checks both files.
+# This tag is the one exact Node version. .nvmrc and package.json name only its major; scripts/check-node-version.sh checks them.
 FROM node:24.22.1-alpine3.24@sha256:6a1c190e17215d844926b0677f4bf87273ff7d5e54db06d3b5b5863ab0b09a3d AS base
 # Node uses its bundled root store. ca-certificates-bundle 20261020 drops the eMudhra intermediates from the
 # system CA store for other tools. apk refuses the install when no bundle at or above that version is available.

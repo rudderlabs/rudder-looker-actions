@@ -1,16 +1,10 @@
 #!/bin/sh
-# Fails when the Node version in .nvmrc, a Dockerfile FROM node tag, engines.node or devEngines disagree.
-# engines.node must be ">=<.nvmrc> <<major+1>", so yarn 1 accepts later patches of the same major.
+# The Dockerfile FROM node tag is the one exact Node version: Dependabot bumps it, and CI installs the same
+# version (in GitHub Actions the script writes it to $GITHUB_OUTPUT as "version" for actions/setup-node).
+# .nvmrc names only its major, and engines.node and devEngines.runtime.version allow "^<major>", so a Dependabot
+# patch or minor bump of the FROM line needs no other edit. Fails when the FROM tags differ or a major disagrees.
 set -eu
 cd "$(dirname "$0")/.."
-
-# One line, with an optional trailing newline or CRLF and nothing else.
-want=$(tr -d '\r' < .nvmrc)
-bad_nvmrc() { echo ".nvmrc must hold one exact version such as 24.22.1, got '$want'" >&2; exit 1; }
-case "$want" in ''|*[!0-9.]*|.*|*.|*..*|0[0-9]*|*.0[0-9]*) bad_nvmrc ;; esac
-[ "$(printf '%s' "$want" | tr -cd . | wc -c)" -eq 2 ] || bad_nvmrc
-major=${want%%.*}
-range=">=$want <$((major + 1))"
 
 status=0
 fail() { echo "$1" >&2; status=1; }
@@ -26,19 +20,29 @@ for img in $images; do
     node|*/node|node@*|*/node@*) fail "Dockerfile: FROM $img has no version tag" ;;
     node:*|*/node:*)
       v=${img##*/}; v=${v#node:}; v=${v%%[-@]*}
-      [ -n "$v" ] || { fail "Dockerfile: FROM $img has no version"; v=none; }
+      case "$v" in
+        ''|*[!0-9.]*|.*|*.|*..*) fail "Dockerfile: FROM $img has no exact version such as 24.22.1"; v=none ;;
+      esac
+      [ "$(printf '%s' "$v" | tr -cd . | wc -c)" -eq 2 ] || { fail "Dockerfile: FROM $img has no exact version such as 24.22.1"; v=none; }
       froms="$froms $v" ;;
   esac
 done
-[ -n "$froms" ] || fail "Dockerfile: no 'FROM node:<version>' line"
+[ -n "$froms" ] || { echo "Dockerfile: no 'FROM node:<version>' line" >&2; exit 1; }
+set -- $froms
+want=$1
 for v in $froms; do
-  [ "$v" = "$want" ] || fail "Dockerfile FROM node:$v, .nvmrc is $want"
+  [ "$v" = "$want" ] || fail "Dockerfile FROM node:$v, another FROM is node:$want"
 done
+major=${want%%.*}
 
+# One line, with an optional trailing newline or CRLF and nothing else.
+nvmrc=$(tr -d '\r' < .nvmrc)
+[ "$nvmrc" = "$major" ] || fail ".nvmrc is '$nvmrc', want '$major' (the major of Dockerfile FROM node:$want)"
 engines=$(node -p 'require("./package.json").engines?.node ?? ""')
-[ "$engines" = "$range" ] || fail "engines.node is '$engines', want '$range'"
+[ "$engines" = "^$major" ] || fail "engines.node is '$engines', want '^$major'"
 dev=$(node -p 'require("./package.json").devEngines?.runtime?.version ?? ""')
-[ "$dev" = "$want" ] || fail "devEngines.runtime.version is '$dev', .nvmrc is $want"
+[ "$dev" = "^$major" ] || fail "devEngines.runtime.version is '$dev', want '^$major'"
 
-[ "$status" -eq 0 ] && echo "Node $want everywhere"
-exit "$status"
+[ "$status" -eq 0 ] || exit "$status"
+[ -z "${GITHUB_OUTPUT:-}" ] || echo "version=$want" >> "$GITHUB_OUTPUT"
+echo "Node $want in the image and CI, Node $major everywhere else"

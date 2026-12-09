@@ -31,16 +31,18 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
+      # The Dockerfile FROM tag is the one exact Node version, so CI tests the
+      # Node of the image. The check fails when .nvmrc, engines or devEngines
+      # name another major, and it outputs the version for setup-node.
+      - name: Check the Node version sources agree
+        id: node-version
+        run: scripts/check-node-version.sh
+
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version-file: .nvmrc
+          node-version: ${{ steps.node-version.outputs.version }}
           cache: 'yarn'
-
-      # .nvmrc is the one Node version source. The check fails when the
-      # Dockerfile, engines or devEngines name another version.
-      - name: Check the Node version sources agree
-        run: scripts/check-node-version.sh
 
       - name: Install Dependencies
         run: yarn install --frozen-lockfile
