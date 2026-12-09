@@ -50,8 +50,8 @@ updates:
           - "patch"
 
   # Node patch releases carry security fixes, so the node base image skips the
-  # cooldown. Dependabot does not update .nvmrc, engines or devEngines; the
-  # version check in CI fails the PR until they match the new FROM tag.
+  # cooldown. The FROM tag is the one exact Node version; .nvmrc, engines and
+  # devEngines name only the major, so a patch or minor bump needs no other edit.
   - package-ecosystem: "docker"
     directories:
       - "**/*"
