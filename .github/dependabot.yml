@@ -63,10 +63,16 @@ updates:
         - "node"
         - "rudderstack/*"
     # A Node major (an odd one is not LTS) is a planned upgrade, not a bot PR.
+    # Internal rudderstack/* images are updated through release automation.
     ignore:
       - dependency-name: "node"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "rudderstack/*"
     groups:
+      docker-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
       docker-base:
         applies-to: version-updates
         patterns:
