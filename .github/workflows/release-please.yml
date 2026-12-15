@@ -3,14 +3,17 @@ on:
   push:
     branches:
       - "master"
-permissions:
-  contents: read
+permissions: {}
+
+concurrency:
+  group: release-please-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   release-please:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    timeout-minutes: 15
+    permissions: {}
     outputs:
       # Job outputs are always strings, so downstream `if:` must compare to 'true'.
       release_created: ${{ steps.release.outputs.release_created }}
