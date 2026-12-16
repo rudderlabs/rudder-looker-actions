@@ -1,7 +1,7 @@
 import Analytics = require("@rudderstack/rudder-sdk-node")
+import { randomUUID } from "crypto"
 import * as semver from "semver"
 import * as util from "util"
-import * as uuid from "uuid"
 import * as winston from "winston"
 import * as Hub from "../../hub"
 import {
@@ -614,8 +614,8 @@ export class RudderAction extends Hub.Action {
     return new Analytics(writeKey, rudderClientOptions(dataPlaneUrl, this.sdkSettings))
   }
 
-  protected generateAnonymousId() {
-    return uuid.v4()
+  protected generateAnonymousId(): string {
+    return randomUUID()
   }
 }
 

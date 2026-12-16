@@ -40,7 +40,6 @@
     "@types/raven": "^2.5.3",
     "@types/request": "^2.48.5",
     "@types/semver": "^5.4.0",
-    "@types/uuid": "^3.4.9",
     "@types/winston": "^2.4.4",
     "base64-url": "^2.3.3",
     "blocked-at": "^1.2.0",
@@ -59,7 +58,6 @@
     "ts-node": "^10.9.1",
     "tslint-language-service": "^0.9.9",
     "typescript": "^4.9.3",
-    "uuid": "^3.4.0",
     "winston": "^2.4.5"
   },
   "typings": "lib/index",
