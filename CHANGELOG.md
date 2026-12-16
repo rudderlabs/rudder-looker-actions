@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.6.2](https://github.com/rudderlabs/rudder-looker-actions/compare/1.6.1...1.6.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* pin release-please-action to the allowed v5.0.0 ([#101](https://github.com/rudderlabs/rudder-looker-actions/issues/101)) ([c4cb2a6](https://github.com/rudderlabs/rudder-looker-actions/commit/c4cb2a619ffda920027ec5ed0f2e8cfa59614843))
+* resolve critical dependency alerts ([#104](https://github.com/rudderlabs/rudder-looker-actions/issues/104)) ([df4586e](https://github.com/rudderlabs/rudder-looker-actions/commit/df4586e6db5ea51a7e08d084fe606b907ab357a8))
+
+
+### Miscellaneous
+
+* **deps:** bump body-parser from 1.20.5 to 1.20.9 ([#91](https://github.com/rudderlabs/rudder-looker-actions/issues/91)) ([380a45e](https://github.com/rudderlabs/rudder-looker-actions/commit/380a45e05b7aad7b42d2cc5c35a3ab3847c68695))
+* **deps:** bump googleapis/release-please-action ([#96](https://github.com/rudderlabs/rudder-looker-actions/issues/96)) ([c64a27c](https://github.com/rudderlabs/rudder-looker-actions/commit/c64a27c5683e817246fa5a846bb5e09eb9a5ac2e))
+* **deps:** bump node from 24.22.1-alpine3.24 to 24.24.0-alpine3.24 in the docker-base group across 1 directory ([#74](https://github.com/rudderlabs/rudder-looker-actions/issues/74)) ([ad5ae11](https://github.com/rudderlabs/rudder-looker-actions/commit/ad5ae116d38ef747a7faa29a8ff7da94959f1e72))
+* **deps:** bump the actions group across 3 directories with 7 updates ([#94](https://github.com/rudderlabs/rudder-looker-actions/issues/94)) ([7f7c84c](https://github.com/rudderlabs/rudder-looker-actions/commit/7f7c84c136a3fbcbc73b46cca082eeab79dec904))
+* **deps:** bump the actions group across 3 directories with 9 updates ([#78](https://github.com/rudderlabs/rudder-looker-actions/issues/78)) ([a7a7fc5](https://github.com/rudderlabs/rudder-looker-actions/commit/a7a7fc5646c6748e985cc03afc09827430ed7ada))
+* **deps:** bump the npm-production group across 1 directory with 2 updates ([#99](https://github.com/rudderlabs/rudder-looker-actions/issues/99)) ([e2270c7](https://github.com/rudderlabs/rudder-looker-actions/commit/e2270c74f4b70f26ad6a1e29c4a924ceb836dac3))
+* **deps:** bump the npm-security group across 1 directory with 2 updates ([#98](https://github.com/rudderlabs/rudder-looker-actions/issues/98)) ([6e84931](https://github.com/rudderlabs/rudder-looker-actions/commit/6e849312722c32c9efe4039bc24ed3298d8fcff5))
+* **deps:** bump the npm-security group across 1 directory with 5 updates ([#103](https://github.com/rudderlabs/rudder-looker-actions/issues/103)) ([da7f598](https://github.com/rudderlabs/rudder-looker-actions/commit/da7f598970f0d38e084c61abff60c18ba225388a))
+* drop package managers from the action hub runtime image ([#89](https://github.com/rudderlabs/rudder-looker-actions/issues/89)) ([648c3f5](https://github.com/rudderlabs/rudder-looker-actions/commit/648c3f57259c35471a42387dd53acd2696b123e1))
+* remove unused actions and dependencies ([#97](https://github.com/rudderlabs/rudder-looker-actions/issues/97)) ([006ef4c](https://github.com/rudderlabs/rudder-looker-actions/commit/006ef4cb002e076f32452148f2ee24e7f182b67b))
+
 ## [1.6.1](https://github.com/rudderlabs/rudder-looker-actions/compare/1.6.0...1.6.1) (2026-11-03)
 
 
