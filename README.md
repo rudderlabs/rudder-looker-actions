@@ -44,15 +44,16 @@ Most users should use our official action hub cloud service running on (https://
 
 ## How to bump the runtime
 
-`.nvmrc` holds the one Node version. A Node bump changes these places together:
+The `FROM node:<version>-alpine<alpine>@sha256:<index digest>` line in `Dockerfile` holds the one exact Node version.
+CI installs the same version for the tests. Dependabot bumps the `FROM` line with no cooldown, and its PR needs no other edit.
+These places name only the major:
 
-- `.nvmrc`
-- the `FROM node:<version>-alpine<alpine>@sha256:<index digest>` line in `Dockerfile`
-- the lower bound of `engines.node` (`>=<version> <major+1>`) and `devEngines.runtime.version` in `package.json`
+- `.nvmrc` (`24`)
+- `engines.node` and `devEngines.runtime.version` in `package.json` (`^24`)
 
-Dependabot bumps the `FROM` line with no cooldown. It does not touch the other files, so its PR fails CI until you update them on the same branch.
+A Node major is a manual bump: change the `FROM` line, `.nvmrc` and `package.json` together.
 
-Check the four places with one command:
+Check the places with one command:
 
 ```sh
 scripts/check-node-version.sh
