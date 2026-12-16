@@ -255,10 +255,10 @@
   resolved "https://registry.yarnpkg.com/@msgpackr-extract/msgpackr-extract-win32-x64/-/msgpackr-extract-win32-x64-3.0.4.tgz#a1c79dcc9ae5f8c02aea8c2f144e5af6a822e5e8"
   integrity sha512-CmCXPQrkbwExx3j946/PtHWHbYJiCRBRDl4BlkRQcJB/YOwQxJRTpoo7aTsortjgoJ1x7opzTSxn7C+ASSLVjQ==
 
-"@rudderstack/rudder-sdk-node@3.0.16":
-  version "3.0.16"
-  resolved "https://registry.yarnpkg.com/@rudderstack/rudder-sdk-node/-/rudder-sdk-node-3.0.16.tgz#7992f335d9c94d527b72b542f2e1ea58cfb14495"
-  integrity sha512-iTdP4Ifut637pt/xFSEKBLQtZ/4lR3fW9bze5tB8N4TYqml6VQP/5dnuE5v7OY7MOTquVCyO9ryIdFCEsC8e1Q==
+"@rudderstack/rudder-sdk-node@3.1.2":
+  version "3.1.2"
+  resolved "https://registry.yarnpkg.com/@rudderstack/rudder-sdk-node/-/rudder-sdk-node-3.1.2.tgz#eb0edaa2b78365ff88a7ada6d5d4b43a951ecce6"
+  integrity sha512-swwx4jeyTM/iJybC5vRKcnhrDiafOCoPf+KNUep1i+XXNO9ZtZuz1iAQrv0u95Ugs8EqxAbghXXUvLdxHhoy6g==
   dependencies:
     axios "^1.20.0"
     axios-retry "4.5.0"
@@ -3268,9 +3268,9 @@ samsam@1.3.0:
   integrity sha512-1HwIYD/8UlOtFS3QO3w7ey+SdSDFE4HRNLZoZRYVQefrOY3l17epswImeB1ijgJFQJodIaHcwkp3r/myBjFVbg==
 
 sanitize-filename@^1.6.3:
-  version "1.6.4"
-  resolved "https://registry.yarnpkg.com/sanitize-filename/-/sanitize-filename-1.6.4.tgz#b6b39ebed9bd1a1898b85c5c03089da74590d6f8"
-  integrity sha512-9ZyI08PsvdQl2r/bBIGubpVdR3RR9sY6RDiWFPreA21C/EFlQhmgo20UZlNjZMMZNubusLhAQozkA0Od5J21Eg==
+  version "1.6.5"
+  resolved "https://registry.yarnpkg.com/sanitize-filename/-/sanitize-filename-1.6.5.tgz#169cd02f71b5f894ac9c120ba845904f35af8dd1"
+  integrity sha512-+dVApt46/oAFWRP0KBSnYNLRw1peY7o/b12tmpllPNFpjfwkPuZut1+DiKaD9zYx5r2SHwc+XMLSBaDiyUJw3g==
   dependencies:
     truncate-utf8-bytes "^1.0.0"
 
