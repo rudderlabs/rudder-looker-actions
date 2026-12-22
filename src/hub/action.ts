@@ -162,6 +162,9 @@ export abstract class Action {
     const iconPath = path.resolve(__dirname, "..", "actions", this.iconName)
     if (fs.existsSync(iconPath)) {
       const mediaType = iconMediaTypes[path.extname(iconPath)]
+      if (!mediaType) {
+        throw new Error(`No media type for icon ${this.iconName}. Add its extension to iconMediaTypes.`)
+      }
       return `data:${mediaType};base64,${fs.readFileSync(iconPath, "base64")}`
     }
     return null

@@ -25,6 +25,9 @@ before(async () => {
             },
           }, new Hub.ActionRequest())
           chai.assert.typeOf(json.url, "string")
+          if (action.iconName) {
+            chai.assert.match(json.icon_data_uri!, /^data:image\/[a-z+]+;base64,./)
+          }
         })
 
         it("should provide supported_action_types", () => {
