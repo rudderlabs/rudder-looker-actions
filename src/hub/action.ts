@@ -14,7 +14,10 @@ import {
   ActionVisualizationFormatting,
 } from "."
 
-const datauri = require("datauri")
+const iconMediaTypes: {[extension: string]: string} = {
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+}
 
 export interface ActionParameter {
   name: string
@@ -158,7 +161,8 @@ export abstract class Action {
     }
     const iconPath = path.resolve(__dirname, "..", "actions", this.iconName)
     if (fs.existsSync(iconPath)) {
-      return new datauri(iconPath).content
+      const mediaType = iconMediaTypes[path.extname(iconPath)]
+      return `data:${mediaType};base64,${fs.readFileSync(iconPath, "base64")}`
     }
     return null
   }
