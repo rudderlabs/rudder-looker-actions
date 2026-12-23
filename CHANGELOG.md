@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.3](https://github.com/rudderlabs/rudder-looker-actions/compare/1.6.2...1.6.3) (2026-12-23)
+
+
+### Miscellaneous
+
+* encode action icons without datauri ([#109](https://github.com/rudderlabs/rudder-looker-actions/issues/109)) ([b0817fb](https://github.com/rudderlabs/rudder-looker-actions/commit/b0817fb1acd4aba0913cee60ee38f67e7ffe4ee7))
+
 ## [1.6.2](https://github.com/rudderlabs/rudder-looker-actions/compare/1.6.1...1.6.2) (2026-12-16)
 
 
