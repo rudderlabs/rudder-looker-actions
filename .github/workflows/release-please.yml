@@ -52,6 +52,4 @@ jobs:
       image_repo: rudderstack/action-hub
       image_tag: ${{ needs.release-please.outputs.image_tag }}
     secrets:
-      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
-      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
       RELEASE_PRIVATE_KEY: ${{ secrets.RELEASE_PRIVATE_KEY }}

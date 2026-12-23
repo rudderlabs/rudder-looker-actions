@@ -18,46 +18,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # A branch name is not a valid Docker tag: "chore/foo" contains a slash.
-  # docker/metadata-action used to do this for us -- it replaces invalid char
-  # sequences with "-", strips a leading dot/dash and caps at 128 chars.
-  # Reproduced here so existing tags (e.g. chore-bump-axios-version) keep the
-  # same names. head_ref goes through env, never interpolated straight into the
-  # shell.
-  get-image-tag:
-    name: Compute image tag
-    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read # minimum required permission for job execution
-    outputs:
-      img_tag: ${{ steps.tag.outputs.img_tag }}
-    steps:
-      - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-        with:
-          egress-policy: audit
-
-      - name: Compute image tag
-        id: tag
-        env:
-          HEAD_REF: ${{ github.head_ref }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          img_tag=$(printf '%s' "$HEAD_REF" \
-            | sed -E 's/[^a-zA-Z0-9_.-]+/-/g; s/^[.-]+//' \
-            | cut -c1-128)
-          # A branch of only invalid chars would sanitize to "", which would
-          # push an untagged ":" reference.
-          if [ -z "$img_tag" ]; then
-            img_tag="pr-$PR_NUMBER"
-          fi
-          echo "img_tag=$img_tag" >> "$GITHUB_OUTPUT"
-          echo "Image tag: $img_tag"
-
   # Each architecture is built on a native runner and pushed under an
-  # arch-suffixed tag; create-manifest-* then stitches them into the single
+  # arch-suffixed tag; create-manifest-ecr then stitches them into the single
   # multi-arch tag consumers pull. This mirrors shopify-pixel-app and
   # rudder-transformer. Building both arches in one step would fall back to QEMU
   # emulation for arm64.
@@ -66,7 +28,6 @@ jobs:
   # without requesting id-token: write.
   build-images:
     name: Build Docker Image (${{ matrix.build-config.platform }})
-    needs: [get-image-tag]
     if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]' }}
     permissions:
       id-token: write # to request the OIDC JWT for AWS (configure-aws-credentials)
@@ -97,25 +58,20 @@ jobs:
         with:
           persist-credentials: false # nothing here talks to git after checkout
 
-      # ECR is tagged `pr-<number>` while Docker Hub keeps the branch name: the
-      # ECR lifecycle policy expires images by tag prefix and only collects `pr-`
-      # (7 days -- see ecr-lifecycle-policies.tf in rudder-devops), so a
-      # branch-named tag there would match no rule and live forever. Docker Hub's
-      # existing tags are branch-named, so those stay as they are.
+      # Tagged `pr-<number>`, not the branch name: the ECR lifecycle policy expires
+      # images by tag prefix and only collects `pr-` (7 days -- see
+      # ecr-lifecycle-policies.tf in rudder-devops), so a branch-named tag would
+      # match no rule and live forever.
       - name: Build and push image
         uses: ./.github/actions/build-push-image
         with:
           ecr_tag: rudderstack/action-hub:pr-${{ github.event.pull_request.number }}
-          dockerhub_tag: rudderstack/action-hub:${{ needs.get-image-tag.outputs.img_tag }}
           arch: ${{ matrix.build-config.arch }}
           platform: ${{ matrix.build-config.platform }}
           version: ${{ github.event.pull_request.head.sha }}
-          can_publish: 'true'
           aws_region: ${{ vars.AWS_ECR_REGION }}
           aws_iam_role: ${{ vars.AWS_ECR_IAM_ROLE_ARN }}
           role_session_name: ${{ github.event.repository.name }}-build-push
-          dockerhub_username: ${{ secrets.DOCKERHUB_USERNAME }}
-          dockerhub_token: ${{ secrets.DOCKERHUB_TOKEN }}
 
   # Fork and Dependabot PRs pushed nothing, so there are no per-arch images to stitch.
   create-manifest-ecr:
@@ -142,41 +98,10 @@ jobs:
       - name: Create multi-arch manifest for ECR
         uses: ./.github/actions/create-manifest
         with:
-          registry: ecr
           image_tag: rudderstack/action-hub:pr-${{ github.event.pull_request.number }}
           aws_region: ${{ vars.AWS_ECR_REGION }}
           aws_iam_role: ${{ vars.AWS_ECR_IAM_ROLE_ARN }}
           role_session_name: ${{ github.event.repository.name }}-manifest
-
-  # TODO: Remove this once we have migrated to ECR.
-  # Fork and Dependabot PRs pushed nothing, so there are no per-arch images to stitch.
-  create-manifest-dockerhub:
-    name: Create multi-arch manifest for DockerHub
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    needs: [get-image-tag, build-images]
-    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]' }}
-    permissions:
-      contents: read # to checkout repository code (actions/checkout)
-    steps:
-      - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-        with:
-          egress-policy: audit
-
-      # A local composite action is only resolvable if the repo is checked out.
-      - name: Check out repository code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Create multi-arch manifest for DockerHub
-        uses: ./.github/actions/create-manifest
-        with:
-          registry: dockerhub
-          image_tag: rudderstack/action-hub:${{ needs.get-image-tag.outputs.img_tag }}
-          dockerhub_username: ${{ secrets.DOCKERHUB_USERNAME }}
-          dockerhub_token: ${{ secrets.DOCKERHUB_TOKEN }}
 
   # Builds the image on GitHub-hosted runners and boots it. Fork PRs run it
   # too, since it needs no secrets.
