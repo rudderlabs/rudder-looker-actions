@@ -10,10 +10,6 @@ on:
         required: true
         type: string
     secrets:
-      DOCKERHUB_USERNAME:
-        required: true
-      DOCKERHUB_TOKEN:
-        required: true
       # Secrets are not inherited by reusable workflows unless declared here
       # and passed by the caller (or via `secrets: inherit`).
       RELEASE_PRIVATE_KEY:
@@ -28,7 +24,7 @@ concurrency:
 
 jobs:
   # Each architecture is built on a native runner and pushed under an
-  # arch-suffixed tag; create-manifest-* then stitches them into the single
+  # arch-suffixed tag; create-manifest-ecr then stitches them into the single
   # multi-arch tag consumers pull. This mirrors shopify-pixel-app and
   # rudder-transformer. Building both arches in one step would fall back to QEMU
   # emulation for arm64.
@@ -72,16 +68,12 @@ jobs:
         uses: ./.github/actions/build-push-image
         with:
           ecr_tag: ${{ format('{0}:{1}', inputs.image_repo, inputs.image_tag) }}
-          dockerhub_tag: ${{ format('{0}:{1}', inputs.image_repo, inputs.image_tag) }}
           arch: ${{ matrix.build-config.arch }}
           platform: ${{ matrix.build-config.platform }}
           version: ${{ inputs.image_tag }}
-          can_publish: 'true' # release builds always publish
           aws_region: ${{ vars.AWS_ECR_REGION }}
           aws_iam_role: ${{ vars.AWS_ECR_IAM_ROLE_ARN }}
           role_session_name: ${{ github.event.repository.name }}-build-push
-          dockerhub_username: ${{ secrets.DOCKERHUB_USERNAME }}
-          dockerhub_token: ${{ secrets.DOCKERHUB_TOKEN }}
 
   create-manifest-ecr:
     name: Create multi-arch manifest for ECR
@@ -106,45 +98,16 @@ jobs:
       - name: Create multi-arch manifest for ECR
         uses: ./.github/actions/create-manifest
         with:
-          registry: ecr
           image_tag: ${{ format('{0}:{1}', inputs.image_repo, inputs.image_tag) }}
           aws_region: ${{ vars.AWS_ECR_REGION }}
           aws_iam_role: ${{ vars.AWS_ECR_IAM_ROLE_ARN }}
           role_session_name: ${{ github.event.repository.name }}-manifest
 
-  # TODO: Remove this once we have migrated to ECR.
-  create-manifest-dockerhub:
-    name: Create multi-arch manifest for DockerHub
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    needs: [build-images]
-    permissions:
-      contents: read # to checkout repository code (actions/checkout)
-    steps:
-      - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-        with:
-          egress-policy: audit
-
-      # A local composite action is only resolvable if the repo is checked out.
-      - name: Check out repository code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Create multi-arch manifest for DockerHub
-        uses: ./.github/actions/create-manifest
-        with:
-          registry: dockerhub
-          image_tag: ${{ format('{0}:{1}', inputs.image_repo, inputs.image_tag) }}
-          dockerhub_username: ${{ secrets.DOCKERHUB_USERNAME }}
-          dockerhub_token: ${{ secrets.DOCKERHUB_TOKEN }}
-
   create-pull-request-devops:
     name: Create ${{ matrix.environment }} PR for looker-action-hub (devops)
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [create-manifest-ecr, create-manifest-dockerhub]
+    needs: [create-manifest-ecr]
     permissions:
       contents: read # cross-repo writes use the app token below
     strategy:

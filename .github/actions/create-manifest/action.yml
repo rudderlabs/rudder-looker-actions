@@ -4,30 +4,18 @@ description: >-
   "<tag>-arm64") into the single multi-arch tag consumers pull.
 
 inputs:
-  registry:
-    description: 'Which registry to publish the manifest to: ecr or dockerhub.'
-    required: true
   image_tag:
     description: >-
       Tag WITHOUT the registry host or the arch suffix, e.g.
-      "rudderstack/action-hub:pr-62". For ECR the registry host is prepended
-      from the ECR login.
+      "rudderstack/action-hub:pr-62". The registry host is prepended from the
+      ECR login.
     required: true
   aws_region:
-    required: false
-    default: ''
+    required: true
   aws_iam_role:
-    required: false
-    default: ''
+    required: true
   role_session_name:
-    required: false
-    default: ''
-  dockerhub_username:
-    required: false
-    default: ''
-  dockerhub_token:
-    required: false
-    default: ''
+    required: true
 
 runs:
   using: 'composite'
@@ -36,7 +24,6 @@ runs:
       uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
     - name: Configure AWS Credentials
-      if: ${{ inputs.registry == 'ecr' }}
       uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
       with:
         aws-region: ${{ inputs.aws_region }}
@@ -44,24 +31,14 @@ runs:
         role-session-name: ${{ inputs.role_session_name }}
 
     - name: Login to ECR
-      if: ${{ inputs.registry == 'ecr' }}
       id: login-ecr
       uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
-
-    # TODO: Remove this once we have migrated to ECR.
-    - name: Logging in to Docker
-      if: ${{ inputs.registry == 'dockerhub' }}
-      uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-      with:
-        username: ${{ inputs.dockerhub_username }}
-        password: ${{ inputs.dockerhub_token }}
 
     - name: Create multi-arch manifest
       shell: bash
       env:
-        # Empty for Docker Hub; the ECR login output carries the registry host.
-        REGISTRY_HOST: ${{ inputs.registry == 'ecr' && format('{0}/', steps.login-ecr.outputs.registry) || '' }}
+        REGISTRY_HOST: ${{ steps.login-ecr.outputs.registry }}
         IMAGE_TAG: ${{ inputs.image_tag }}
       run: |
-        tag="$REGISTRY_HOST$IMAGE_TAG"
+        tag="$REGISTRY_HOST/$IMAGE_TAG"
         docker buildx imagetools create -t "$tag" "$tag-amd64" "$tag-arm64"
