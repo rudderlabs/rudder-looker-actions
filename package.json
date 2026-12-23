@@ -52,7 +52,7 @@
     "raven": "^2.6.4",
     "request": "https://github.com/request/request/archive/392db7d127536ff296fb06492db9430790a32d6c.tar.gz",
     "sanitize-filename": "^1.6.3",
-    "semver": "^5.7.1",
+    "semver": "^6.3.2",
     "ts-node": "^10.9.1",
     "tslint-language-service": "^0.9.9",
     "typescript": "^4.9.3",
